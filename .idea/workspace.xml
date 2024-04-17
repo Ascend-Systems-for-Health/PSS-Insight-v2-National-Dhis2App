@@ -6,6 +6,9 @@
   <component name="ChangeListManager">
     <list default="true" id="67d8a0c1-9fc5-4e70-a73c-ffc6f9d0fe12" name="Changes" comment="Add loader to surveys">
       <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/App.js" beforeDir="false" afterPath="$PROJECT_DIR$/src/App.js" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/Pages/NotificationSettings.js" beforeDir="false" afterPath="$PROJECT_DIR$/src/Pages/NotificationSettings.js" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/api/notifications.js" beforeDir="false" afterPath="$PROJECT_DIR$/src/api/notifications.js" afterDir="false" />
     </list>
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
@@ -37,6 +40,8 @@
     &quot;node.js.selected.package.eslint&quot;: &quot;(autodetect)&quot;,
     &quot;node.js.selected.package.tslint&quot;: &quot;(autodetect)&quot;,
     &quot;nodejs_package_manager_path&quot;: &quot;yarn&quot;,
+    &quot;prettierjs.PrettierConfiguration.Package&quot;: &quot;/Users/patricknyatindo/.config/yarn/global/node_modules/prettier&quot;,
+    &quot;settings.editor.selected.configurable&quot;: &quot;settings.javascript.prettier&quot;,
     &quot;ts.external.directory.path&quot;: &quot;/Users/patricknyatindo/Intellisoft/PSS-Insight-v2-National-Dhis2App/node_modules/typescript/lib&quot;,
     &quot;vue.rearranger.settings.migration&quot;: &quot;true&quot;
   }
@@ -53,6 +58,9 @@
       <workItem from="1709703877933" duration="2586000" />
       <workItem from="1709716262888" duration="1057000" />
       <workItem from="1709790154274" duration="50000" />
+      <workItem from="1709797792070" duration="4209000" />
+      <workItem from="1709805557740" duration="2505000" />
+      <workItem from="1713354329203" duration="2105000" />
     </task>
     <task id="LOCAL-00001" summary="Add loader to surveys">
       <option name="closed" value="true" />

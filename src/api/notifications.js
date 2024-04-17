@@ -11,7 +11,7 @@ export const subScribeToNotifications = async payload => {
 };
 
 export const unSubscribeToNotifications = async payload => {
-  const { data } = await api.put(
+  const { data } = await api.get(
     `/notification/unsubscribe?email=${payload.email}`
   );
   return data;
@@ -22,6 +22,13 @@ export const getSubscrpitionDetails = async userId => {
     params: { userId },
   });
   return data;
+};
+
+export const getCountrySubscriptions = async (params={}) => {
+    const { data } = await api.get(`/notification/list-national-subscribers`, {
+        params,
+    });
+    return data;
 };
 
 export const updateSubscriptionDetails = async payload => {
