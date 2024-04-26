@@ -1,45 +1,37 @@
-import React, { useEffect, useState } from 'react';
-import Card from '../components/Card';
-import { Field, Input, TextArea } from '@dhis2/ui';
-import { Button } from 'antd';
-import {
-  saveTemplate,
-  getInternationalIndicators,
-  getVersionDetails,
-  updateVersion,
-} from '../api/api';
-import classes from '../App.module.css';
-import { useFormik } from 'formik';
-import * as Yup from 'yup';
-import Title from '../components/Title';
-import IndicatorStack from '../components/IndicatorStack';
-import Accordion from '../components/Accordion';
-import Loading from '../components/Loader';
-import { createUseStyles } from 'react-jss';
-import { useParams } from 'react-router-dom';
-import {
-  formatVersionDetails,
-  groupIndicatorsByVersion,
-} from '../utils/helpers';
-import Notification from '../components/Notification';
-import useRedirect from '../hooks/redirect';
-import { useDataEngine } from '@dhis2/app-runtime';
-import { createLog } from '../api/logs';
+import React, { useEffect, useState } from "react";
+import Card from "../components/Card";
+import { Field, Input, TextArea } from "@dhis2/ui";
+import { Button } from "antd";
+import { saveTemplate, getInternationalIndicators, getVersionDetails, updateVersion } from "../api/api";
+import classes from "../App.module.css";
+import { useFormik } from "formik";
+import * as Yup from "yup";
+import Title from "../components/Title";
+import IndicatorStack from "../components/IndicatorStack";
+import Accordion from "../components/Accordion";
+import Loading from "../components/Loader";
+import { createUseStyles } from "react-jss";
+import { useParams } from "react-router-dom";
+import { formatVersionDetails, groupIndicatorsByVersion } from "../utils/helpers";
+import Notification from "../components/Notification";
+import useRedirect from "../hooks/redirect";
+import { useDataEngine } from "@dhis2/app-runtime";
+import { createLog } from "../api/logs";
 
 const useStyles = createUseStyles({
   alertBar: {
-    position: 'fixed !important',
-    top: '3.5rem',
-    left: '50%',
-    transform: 'translateX(-50%)',
+    position: "fixed !important",
+    top: "3.5rem",
+    left: "50%",
+    transform: "translateX(-50%)",
   },
   hidden: {
-    display: 'none',
+    display: "none",
   },
 });
 
 const validationSchema = Yup.object({
-  versionDescription: Yup.string().required('Description is required'),
+  versionDescription: Yup.string().required("Description is required"),
 });
 
 export default function NewVersion({ user }) {
@@ -58,22 +50,22 @@ export default function NewVersion({ user }) {
     // get dataSets
     const { data } = await engine.query({
       data: {
-        resource: 'dataSets',
+        resource: "dataSets",
         params: {
-          fields: 'id,name',
+          fields: "id,name",
           paging: false,
-          filter: 'name:ilike:Benchmark',
+          filter: "name:ilike:Benchmark",
         },
       },
     });
 
     const { data: dataElements } = await engine.query({
       data: {
-        resource: 'dataElements',
+        resource: "dataElements",
         params: {
-          fields: 'id,name,displayName',
+          fields: "id,name,displayName",
           paging: false,
-          filter: 'name:ilike:Benchmark',
+          filter: "name:ilike:Benchmark",
         },
       },
     });
@@ -82,23 +74,21 @@ export default function NewVersion({ user }) {
       const dataSetId = data?.dataSets[0]?.id;
       const { data: dataValues } = await engine.query({
         data: {
-          resource: 'dataValueSets',
+          resource: "dataValueSets",
           params: {
             orgUnit: user?.me?.organisationUnits[0]?.id,
             period: new Date().getFullYear() - 1,
             dataSet: dataSetId,
             paging: false,
-            fields: 'dataElement,value,displayName',
+            fields: "dataElement,value,displayName",
           },
         },
       });
-      const benchmarkData = dataElements?.dataElements?.map(element => {
-        const dataValue = dataValues?.dataValues?.find(
-          value => value.dataElement === element.id
-        );
+      const benchmarkData = dataElements?.dataElements?.map((element) => {
+        const dataValue = dataValues?.dataValues?.find((value) => value.dataElement === element.id);
         return {
           id: element.id,
-          name: element.displayName?.replace('Benchmark', '')?.replace('_', ''),
+          name: element.displayName?.replace("Benchmark", "")?.replace("_", ""),
           value: dataValue?.value || 0,
         };
       });
@@ -108,15 +98,15 @@ export default function NewVersion({ user }) {
     return [];
   };
 
-  const isView = window.location.href.includes('view');
+  const isView = window.location.href.includes("view");
   const styles = useStyles();
   const formik = useFormik({
     initialValues: {
-      versionDescription: '',
+      versionDescription: "",
       isPublished: false,
     },
     validationSchema,
-    onSubmit: async values => {
+    onSubmit: async (values) => {
       try {
         let response;
         if (id) {
@@ -143,32 +133,35 @@ export default function NewVersion({ user }) {
 
         await createLog({
           country: user?.me?.organisationUnits[0]?.name,
-          changes: `Template ${id ? 'updated' : 'created'}`,
+          changes: `Template ${id ? "updated" : "created"}`,
           indicator: values.versionDescription,
         });
 
         if (response) {
-          setSuccess('Template saved successfully');
+          setSuccess("Template saved successfully");
           setError(false);
 
           window.scrollTo(0, 0);
           formik.resetForm();
         }
       } catch (error) {
-        setError('Something went wrong while saving the template');
+        setError("Something went wrong while saving the template");
         setSuccess(false);
       }
     },
   });
 
-  useRedirect('/templates/versions', 1000, success);
+  useRedirect("/templates/versions", 1000, success);
 
   const getIndicatorDetails = async () => {
     try {
       setLoadingIndicators(true);
       const data = await getVersionDetails(id);
 
-      const formattedData = formatVersionDetails(data, indicators?.flatMap(item=>item.indicators));
+      const formattedData = formatVersionDetails(
+        data,
+        indicators?.flatMap((item) => item.indicators)
+      );
 
       setDetails(formattedData);
       setSelectedIndicators(formattedData.indicators);
@@ -177,7 +170,7 @@ export default function NewVersion({ user }) {
 
       setLoadingIndicators(false);
     } catch (error) {
-      setError('Something went wrong while fetching the template');
+      setError("Something went wrong while fetching the template");
       setLoadingIndicators(false);
     }
   };
@@ -192,7 +185,7 @@ export default function NewVersion({ user }) {
       setLoadingIndicators(false);
     } catch (error) {
       console.log(error);
-      setError('Something went wrong while fetching the indicators');
+      setError("Something went wrong while fetching the indicators");
       setLoadingIndicators(false);
     }
   };
@@ -205,30 +198,32 @@ export default function NewVersion({ user }) {
     if (id && indicators?.length > 0) {
       getIndicatorDetails();
     }
-    if (!id) formik.resetForm();
+    if (!id) {
+      formik.resetForm();
+      setSelectedIndicators([]);
+    }
   }, [id, indicators]);
 
   const updateIndicators = (id, description) => {
-    const updatedIndicators = indicators.map(category => {
+    const updatedIndicators = indicators.map((category) => {
       const updatedCategory = { ...category };
 
       if (category.indicators) {
-        updatedCategory.indicators = category.indicators.map(indicator => {
+        updatedCategory.indicators = category.indicators.map((indicator) => {
           const updatedIndicator = { ...indicator };
 
           if (indicator.categoryId === id) {
             updatedIndicator.indicatorName = description;
           } else if (indicator.indicatorDataValue) {
-            updatedIndicator.indicatorDataValue =
-              indicator.indicatorDataValue.map(data => {
-                const updatedData = { ...data };
+            updatedIndicator.indicatorDataValue = indicator.indicatorDataValue.map((data) => {
+              const updatedData = { ...data };
 
-                if (data.id === id) {
-                  updatedData.name = description;
-                }
+              if (data.id === id) {
+                updatedData.name = description;
+              }
 
-                return updatedData;
-              });
+              return updatedData;
+            });
           }
 
           return updatedIndicator;
@@ -243,26 +238,21 @@ export default function NewVersion({ user }) {
 
   useEffect(() => {
     if (formik.errors.versionDescription && formik.touched.versionDescription) {
-      const descriptionRef = document.getElementById('versionDescription');
-      descriptionRef.scrollIntoView({ behavior: 'smooth' });
+      const descriptionRef = document.getElementById("versionDescription");
+      descriptionRef.scrollIntoView({ behavior: "smooth" });
       descriptionRef.focus();
     }
   }, [formik.errors.versionDescription, formik.touched.versionDescription]);
 
   const footer = (
     <div className={classes.cardFooter}>
-      <Button
-        name='Small button'
-        onClick={formik.handleReset}
-        value='default'
-        className={classes.btnCancel}
-      >
+      <Button name='Small button' onClick={formik.handleReset} value='default' className={classes.btnCancel}>
         Cancel
       </Button>
       <Button
         name='Small Primary button'
         onClick={() => {
-          formik.setFieldValue('isPublished', true);
+          formik.setFieldValue("isPublished", true);
           formik.handleSubmit();
         }}
         value='default'
@@ -286,20 +276,12 @@ export default function NewVersion({ user }) {
   return (
     <Card title='Templates' footer={isView ? null : footer}>
       {success && (
-        <Notification
-          status='success'
-          onClose={() => setSuccess(false)}
-          message={success}
-        >
+        <Notification status='success' onClose={() => setSuccess(false)} message={success}>
           {success}
         </Notification>
       )}
       {error && (
-        <Notification
-          status='error'
-          onClose={() => setError(false)}
-          message={error}
-        >
+        <Notification status='error' onClose={() => setError(false)} message={error}>
           {error}
         </Notification>
       )}
@@ -307,16 +289,12 @@ export default function NewVersion({ user }) {
         <Field
           label='Version Number'
           className={styles.hidden}
-          validationText={
-            formik.errors.versionName && formik.touched.versionName
-              ? formik.errors.versionName
-              : null
-          }
+          validationText={formik.errors.versionName && formik.touched.versionName ? formik.errors.versionName : null}
           error={formik.errors.versionName && formik.touched.versionName}
         >
           <Input
             name='versionName'
-            onChange={({ value }) => formik.setFieldValue('versionName', value)}
+            onChange={({ value }) => formik.setFieldValue("versionName", value)}
             placeholder='Version number'
             disabled
             value={formik.values.versionName}
@@ -327,32 +305,19 @@ export default function NewVersion({ user }) {
         <Field
           label='Description'
           required
-          error={
-            formik.errors.versionDescription &&
-            formik.touched.versionDescription
-          }
-          validationText={
-            formik.errors.versionDescription &&
-            formik.touched.versionDescription
-              ? formik.errors.versionDescription
-              : null
-          }
+          error={formik.errors.versionDescription && formik.touched.versionDescription}
+          validationText={formik.errors.versionDescription && formik.touched.versionDescription ? formik.errors.versionDescription : null}
         >
           <TextArea
             name='versionDescription'
             id='versionDescription'
-            onChange={({ value }) =>
-              formik.setFieldValue('versionDescription', value)
-            }
+            onChange={({ value }) => formik.setFieldValue("versionDescription", value)}
             disabled={isView}
             placeholder='Description'
             rows={3}
             required
             value={formik.values.versionDescription}
-            error={
-              formik.errors.versionDescription &&
-              formik.touched.versionDescription
-            }
+            error={formik.errors.versionDescription && formik.touched.versionDescription}
           />
         </Field>
       </form>
@@ -362,9 +327,9 @@ export default function NewVersion({ user }) {
           <Loading type='skeleton' />
         ) : (
           <div className={classes.indicators}>
-            {indicators?.map(item => (
+            {indicators?.map((item) => (
               <Accordion key={item.categoryName} title={item.categoryName}>
-                {item?.indicators?.map(indicator => (
+                {item?.indicators?.map((indicator) => (
                   <IndicatorStack
                     disabled={isView}
                     key={indicator.categoryId}
