@@ -31,7 +31,7 @@ export const groupIndicatorsByVersion = indicators => {
     if (indicator.version === currentCategoryVersion) {
       return indicator;
     }
-    const currentntIndex = indicators.findIndex(
+    const currentntIndex = indicators?.findIndex(
       item => item.version === currentCategoryVersion
     );
     const currentVersionIndicators = indicators[
@@ -87,7 +87,7 @@ export const groupIndicatorsByVersion = indicators => {
 
   const groupedIndicators = versionedIndicators.reduce((acc, indicator) => {
     const { categoryName, indicators, referenceSheet } = indicator;
-    const existingCategory = acc.find(
+    const existingCategory = acc?.find(
       category => category.categoryName === categoryName
     );
     if (existingCategory) {
@@ -164,7 +164,8 @@ export const formatLatestId = (id = '') => {
 
 export const formatVersionDetails = (versionDetails = {}, allIndicators) => {
   const { indicators } = versionDetails;
-  const indicatorIds = indicators.details
+
+  const indicatorIds = indicators
     ?.map(indicator => {
       return indicator?.indicators.map(item => {
         const current = allIndicators.filter(
@@ -199,7 +200,7 @@ const compareIds = (id1, id2) => {
 export const checkDisable = (categoryId, selected) => {
   const id = categoryId.split('-')[0];
   const latest = categoryId.endsWith('-latest');
-  const checkSelected = selected.find(item => item.id === id);
+  const checkSelected = selected?.find(item => item.id === id);
   return checkSelected && latest !== checkSelected?.isLatest;
 };
 
@@ -213,7 +214,7 @@ export const displayDetails = surveyDetails => {
       const { indicatorDataValue } = indicator;
       const newIndicatorDataValue = indicatorDataValue.map(indicatorData => {
         const { id } = indicatorData;
-        const response = responses.find(response => response.indicator === id);
+        const response = responses?.find(response => response.indicator === id);
         if (!response) return indicatorData;
         delete response.indicator;
         return { ...indicatorData, ...response };
